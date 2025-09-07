@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="VeterinariaProject" default="compile" basedir=".">
+    
+    <!-- Propiedades del proyecto -->
+    <property name="src.dir" value="src/main/java"/>
+    <property name="webapp.dir" value="src/main/webapp"/>
+    <property name="build.dir" value="build"/>
+    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="dist.dir" value="dist"/>
+    <property name="lib.dir" value="${webapp.dir}/WEB-INF/lib"/>
+    
+    <!-- Classpath incluyendo las librerías -->
+    <path id="classpath">
+        <fileset dir="${lib.dir}">
+            <include name="*.jar"/>
+        </fileset>
+    </path>
+    
+    <!-- Target para limpiar builds anteriores -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+    
+    <!-- Target para crear directorios necesarios -->
+    <target name="init" depends="clean">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+    </target>
+    
+    <!-- Target para compilar las clases Java -->
+    <target name="compile" depends="init">
+        <javac srcdir="${src.dir}" 
+               destdir="${classes.dir}" 
+               classpathref="classpath"
+               includeantruntime="false"/>
+        <echo message="Compilación completada exitosamente"/>
+    </target>
+    
+    <!-- Target para crear el archivo WAR -->
+    <target name="war" depends="compile">
+        <war destfile="${dist.dir}/veterinaria.war" 
+             webxml="${webapp.dir}/WEB-INF/web.xml">
+            <fileset dir="${webapp.dir}">
+                <include name="**/*.jsp"/>
+                <include name="**/*.html"/>
+                <include name="**/*.css"/>
+                <include name="**/*.js"/>
+            </fileset>
+            <classes dir="${classes.dir}"/>
+            <lib dir="${lib.dir}">
+                <include name="*.jar"/>
+            </lib>
+        </war>
+        <echo message="Archivo WAR creado en: ${dist.dir}/veterinaria.war"/>
+    </target>
+    
+    <!-- Target para desplegar en Tomcat (usa tu ruta específica) -->
+<target name="deploy" depends="war">
+    <copy file="${dist.dir}/veterinaria.war" 
+          todir="C:/apache-tomcat-10.1.44-windows-x64/apache-tomcat-10.1.44/webapps"/>
+    <echo message="Aplicación desplegada en Tomcat"/>
+</target>
+    
+</project>
